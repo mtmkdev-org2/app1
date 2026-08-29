@@ -1,0 +1,33 @@
+trigger:
+- main
+
+resources:
+  repositories:
+  - repository: templates
+    type: git
+    name: cc-platform/ci-templates
+    ref: refs/heads/main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+- group: shared-build-vars
+
+stages:
+- stage: build
+  jobs:
+  - job: build
+    steps:
+    - template: steps/build.yml@templates
+      parameters:
+        buildArgs: '--release'
+    - script: dotnet build --configuration Release
+      displayName: Build
+- stage: test
+  jobs:
+  - job: test
+    steps:
+    - template: steps/test.yml@templates
+    - script: dotnet test --no-build --configuration Release
+      displayName: Test
